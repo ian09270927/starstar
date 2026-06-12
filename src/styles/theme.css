@@ -1,0 +1,522 @@
+:root {
+  --night: #101626;
+  --night-soft: #1a2236;
+  --night-card: #1f2940;
+  --moon: #f3efe4;
+  --moon-dim: #c8c2b2;
+  --gold: #d9b36c;
+  --gold-soft: #b99a5e;
+  --jade: #7fae9e;
+  --rose: #c98c8c;
+  --ink: rgba(243, 239, 228, 0.08);
+  --radius: 18px;
+  --serif: 'Noto Serif TC', serif;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--night);
+  color: var(--moon);
+  font-family: var(--sans);
+  min-height: 100%;
+}
+
+body {
+  background:
+    linear-gradient(rgba(16, 22, 38, 0.82), rgba(16, 22, 38, 0.93)),
+    url('/art/taiji_bg.png') center top / cover no-repeat,
+    radial-gradient(1200px 600px at 80% -10%, rgba(217, 179, 108, 0.08), transparent 60%),
+    var(--night);
+  background-attachment: fixed;
+}
+
+#root {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 16px 90px;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 星空粒子 */
+.starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.starfield span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--moon);
+  opacity: 0.35;
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.5; }
+}
+
+.app-content { position: relative; z-index: 1; }
+
+h1, h2, h3, .serif { font-family: var(--serif); }
+
+/* ===== 頂部狀態列 ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.topbar .brand {
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+.topbar .stats {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  align-items: center;
+}
+.stat-chip {
+  background: var(--night-card);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.stat-chip .flame { color: #e8956d; }
+.stat-chip .star { color: var(--gold); }
+
+/* ===== 段位 ===== */
+.rank-banner {
+  text-align: center;
+  margin: 6px 0 16px;
+}
+.rank-banner .rank-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--jade);
+  letter-spacing: 3px;
+}
+.rank-banner .rank-next {
+  font-size: 12px;
+  color: var(--moon-dim);
+  margin-top: 3px;
+}
+
+/* ===== 太極輪盤 ===== */
+.taiji-wheel-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 20px;
+}
+.taiji-wheel {
+  width: min(86vw, 380px);
+  height: min(86vw, 380px);
+}
+.taiji-wheel .seg {
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+.taiji-wheel .seg.locked { cursor: not-allowed; }
+.taiji-wheel .seg:hover:not(.locked) .seg-bg { opacity: 0.55; }
+.taiji-wheel .seg-bg {
+  transition: opacity 0.25s;
+}
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--night-card);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card.clickable { cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+.card.clickable:hover { transform: translateY(-2px); border-color: rgba(217, 179, 108, 0.35); }
+
+.card .card-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--gold);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card .card-sub { font-size: 13px; color: var(--moon-dim); line-height: 1.7; }
+
+/* 進度環與條 */
+.progress-bar {
+  height: 6px;
+  background: rgba(243, 239, 228, 0.1);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--jade), var(--gold));
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+
+/* ===== 陰陽平衡儀 ===== */
+.balance-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.balance-meter .taiji-mini {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.balance-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(243,239,228,0.85), rgba(16,22,38,0.9));
+  position: relative;
+  border: 1px solid var(--ink);
+}
+.balance-dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(217, 179, 108, 0.7);
+  transition: left 0.6s ease;
+}
+.balance-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--moon-dim);
+  margin-top: 5px;
+}
+
+/* ===== 課程 / 測驗共用 ===== */
+.view-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.back-btn {
+  background: var(--night-card);
+  color: var(--moon);
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+.view-header h2 { font-size: 19px; color: var(--gold); letter-spacing: 1px; }
+.view-header .sub { font-size: 12px; color: var(--moon-dim); }
+
+.lesson-card {
+  background: linear-gradient(160deg, var(--night-card), var(--night-soft));
+  border: 1px solid rgba(217, 179, 108, 0.25);
+  border-radius: 22px;
+  padding: 30px 24px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  animation: fadeUp 0.4s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lesson-card .heading {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--gold);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.lesson-card .text {
+  font-size: 15px;
+  line-height: 2;
+  color: var(--moon);
+  text-align: justify;
+}
+.lesson-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+.lesson-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(243, 239, 228, 0.2);
+  transition: background 0.3s;
+}
+.lesson-dots span.on { background: var(--gold); }
+
+.primary-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  color: #19202f;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: filter 0.2s, transform 0.1s;
+}
+.primary-btn:hover { filter: brightness(1.1); }
+.primary-btn:active { transform: scale(0.98); }
+.primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ghost-btn {
+  width: 100%;
+  background: transparent;
+  color: var(--moon-dim);
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+/* ===== 測驗 ===== */
+.quiz-progress { font-size: 13px; color: var(--moon-dim); margin-bottom: 10px; text-align: center; }
+.quiz-q {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 18px;
+  color: var(--moon);
+}
+.option-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--night-card);
+  color: var(--moon);
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: border-color 0.2s, background 0.2s;
+  font-family: var(--sans);
+}
+.option-btn:hover:not(:disabled) { border-color: rgba(217, 179, 108, 0.45); }
+.option-btn.correct {
+  border-color: var(--jade);
+  background: rgba(127, 174, 158, 0.16);
+}
+.option-btn.wrong {
+  border-color: var(--rose);
+  background: rgba(201, 140, 140, 0.13);
+}
+.option-btn:disabled { cursor: default; }
+
+.feedback {
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.9;
+  animation: fadeUp 0.35s ease;
+}
+.feedback.ok { background: rgba(127, 174, 158, 0.13); border: 1px solid rgba(127, 174, 158, 0.4); }
+.feedback.no { background: rgba(201, 140, 140, 0.1); border: 1px solid rgba(201, 140, 140, 0.35); }
+.feedback .fb-title { font-family: var(--serif); margin-bottom: 6px; color: var(--gold); }
+
+/* 配對題 */
+.match-area { display: flex; gap: 10px; }
+.match-col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.match-item {
+  background: var(--night-card);
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--moon);
+  font-family: var(--sans);
+  line-height: 1.5;
+}
+.match-item.selected { border-color: var(--gold); background: rgba(217, 179, 108, 0.12); }
+.match-item.paired { border-color: var(--jade); background: rgba(127, 174, 158, 0.14); opacity: 0.75; cursor: default; }
+.match-item.shake { animation: shake 0.4s; border-color: var(--rose); }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ===== 抽籤 ===== */
+.fortune-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 24, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 24px;
+}
+.fortune-card {
+  background:
+    linear-gradient(rgba(18, 24, 42, 0.55), rgba(14, 19, 34, 0.75)),
+    url('/art/fortune_card.png') center / cover no-repeat,
+    linear-gradient(165deg, #232c45, #161d30);
+  border: 1px solid rgba(217, 179, 108, 0.5);
+  border-radius: 24px;
+  padding: 40px 28px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  animation: drawIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 60px rgba(217, 179, 108, 0.18);
+}
+@keyframes drawIn {
+  from { opacity: 0; transform: translateY(40px) rotateX(20deg) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.fortune-card .f-label {
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--jade);
+  margin-bottom: 14px;
+}
+.fortune-card .f-text {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 2;
+  color: var(--moon);
+  margin-bottom: 16px;
+}
+.fortune-card .f-source { font-size: 12px; color: var(--gold-soft); letter-spacing: 2px; }
+
+/* ===== 圖鑑 ===== */
+.collection-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fortune-tile {
+  background: var(--night-card);
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  padding: 14px 12px;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.fortune-tile .src { color: var(--gold-soft); font-size: 11px; margin-bottom: 4px; letter-spacing: 1px; }
+.fortune-tile.locked {
+  color: rgba(243, 239, 228, 0.25);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+  font-size: 20px;
+}
+
+/* ===== 底部導覽 ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 100%);
+  display: flex;
+  background: rgba(16, 22, 38, 0.92);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--ink);
+  z-index: 30;
+}
+.bottom-nav button {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--moon-dim);
+  font-size: 12px;
+  padding: 10px 0 14px;
+  cursor: pointer;
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.bottom-nav button .icon { font-size: 20px; }
+.bottom-nav button.active { color: var(--gold); }
+
+/* 提示徽章 */
+.badge {
+  background: var(--rose);
+  color: #fff;
+  font-size: 10px;
+  border-radius: 99px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--moon-dim);
+  margin: 20px 0 10px;
+}
+
+.daily-goals { display: flex; gap: 10px; }
+.daily-goal {
+  flex: 1;
+  background: var(--night-card);
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.daily-goal .dg-icon { font-size: 20px; }
+.daily-goal .dg-label { font-size: 12px; color: var(--moon-dim); margin: 4px 0; }
+.daily-goal .dg-val { font-family: var(--serif); font-size: 15px; color: var(--moon); }
+.daily-goal.done { border-color: rgba(127, 174, 158, 0.5); }
+.daily-goal.done .dg-val { color: var(--jade); }
+
+.celebrate {
+  text-align: center;
+  padding: 26px 18px;
+  animation: fadeUp 0.4s ease;
+}
+.celebrate .big { font-size: 44px; margin-bottom: 10px; }
+.celebrate h3 { font-size: 20px; color: var(--gold); margin-bottom: 8px; letter-spacing: 2px; }
+.celebrate p { font-size: 14px; color: var(--moon-dim); line-height: 1.8; }

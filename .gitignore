@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+*.local
+handout.pdf
+handout_text.txt
+extract_pdf.py
